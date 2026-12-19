@@ -69,8 +69,9 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/certifi",
-      "description": "CA certificate bundle, unmodified"
+      "purl": "pkg:pypi/certifi@2022.09.24",
+      "description": "CA certificate bundle, unmodified",
+      "version": "2022.09.24"
     },
     {
       "type": "library",
@@ -83,8 +84,9 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/chardet",
-      "description": "Character encoding detection library"
+      "purl": "pkg:pypi/chardet@5.1.0",
+      "description": "Character encoding detection library",
+      "version": "5.1.0"
     },
     {
       "type": "library",
@@ -97,7 +99,8 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/bcrypt"
+      "purl": "pkg:pypi/bcrypt@3.2.2",
+      "version": "3.2.2"
     },
     {
       "type": "library",
@@ -110,7 +113,8 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/brotli"
+      "purl": "pkg:pypi/brotli@1.0.9",
+      "version": "1.0.9"
     },
     {
       "type": "library",
@@ -123,7 +127,8 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/charset-normalizer"
+      "purl": "pkg:pypi/charset-normalizer@3.0.1",
+      "version": "3.0.1"
     },
     {
       "type": "library",
@@ -164,7 +169,8 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/hpack"
+      "purl": "pkg:pypi/hpack@4.0.0",
+      "version": "4.0.0"
     },
     {
       "type": "library",
@@ -177,7 +183,8 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/hyperframe"
+      "purl": "pkg:pypi/hyperframe@6.0.0",
+      "version": "6.0.0"
     },
     {
       "type": "library",
@@ -190,7 +197,8 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/idna"
+      "purl": "pkg:pypi/idna@3.3",
+      "version": "3.3"
     },
     {
       "type": "library",
@@ -203,7 +211,8 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/pyopenssl"
+      "purl": "pkg:pypi/pyopenssl@23.0.0",
+      "version": "23.0.0"
     },
     {
       "type": "library",
@@ -216,7 +225,8 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/pysocks"
+      "purl": "pkg:pypi/pysocks@1.7.1",
+      "version": "1.7.1"
     },
     {
       "type": "library",
@@ -229,7 +239,8 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/requests"
+      "purl": "pkg:pypi/requests@2.28.1",
+      "version": "2.28.1"
     },
     {
       "type": "library",
@@ -242,7 +253,8 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/simplejson"
+      "purl": "pkg:pypi/simplejson@3.18.3",
+      "version": "3.18.3"
     },
     {
       "type": "library",
@@ -268,7 +280,8 @@
         }
       ],
       "scope": "required",
-      "purl": "pkg:pypi/urllib3"
+      "purl": "pkg:pypi/urllib3@2.8.0",
+      "version": "2.8.0"
     },
     {
       "type": "library",
