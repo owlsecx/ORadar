@@ -1,0 +1,14 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=ORadar
+GenericName=RDP Attack Geo-Heatmap
+Comment=Visualize RDP brute-force sources from Windows EVTX/CSV logs as an interactive geographic heatmap
+Exec=x-terminal-emulator -e bash -c "/usr/bin/ORadar; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=OForensics;
+Keywords=ORadar;owlsec;rdp;forensics;evtx;heatmap;geoip;
+StartupNotify=true

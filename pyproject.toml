@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oradar"
+version = "1.0"
+description = "RDP attack geographic heatmap & threat intel — parses Windows RDP brute-force events (EVTX Event 4625 LogonType=10) or CSV, geolocates the public source IPs via ip-api.com (with a local cache), and renders an interactive HTML heatmap plus SIEM-ready JSON and CSV exports"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+keywords = ["rdp", "brute-force", "heatmap", "geoip", "threat-intel", "evtx", "forensics", "siem", "owlsec"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: Internet :: Log Analysis",
+]
+dependencies = [
+    "requests",
+    "folium",
+]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+ORadar = "oradar.entry_point:main"
+
+[tool.setuptools]
+packages = ["oradar"]
