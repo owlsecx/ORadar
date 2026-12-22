@@ -8,7 +8,7 @@ version = "1.0"
 description = "RDP attack geographic heatmap & threat intel — parses Windows RDP brute-force events (EVTX Event 4625 LogonType=10) or CSV, geolocates the public source IPs via ip-api.com (with a local cache), and renders an interactive HTML heatmap plus SIEM-ready JSON and CSV exports"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["rdp", "brute-force", "heatmap", "geoip", "threat-intel", "evtx", "forensics", "siem", "owlsec"]
 classifiers = [
