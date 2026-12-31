@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-import os
+import sys
 from datetime import datetime, timezone
 
 from .colours import C, color
 
 def clear():
-    os.system("cls" if os.name == "nt" else "clear")
+    if sys.stdout.isatty():
+        print("\033[H\033[2J\033[3J", end="", flush=True)
 
 def pause():
     input(color("\n  [↩] Press Enter to continue...", C.YELLOW))

@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import os
 from collections import Counter
-from datetime import datetime, timezone
 from typing import Dict
 
 from .banner_help import banner
@@ -12,7 +11,7 @@ from .colours import C, color
 from .heatmap import _TILE_CHOICES
 from .output import atomic_write_json
 from .pipeline import run_pipeline
-from .prompts import _prompt, _prompt_bool, _prompt_float, _prompt_int
+from .prompts import _prompt, _prompt_bool, _prompt_float, _prompt_int, _prompt_path
 from .report import export_csv
 from .settings import _SETTINGS
 from .ui import clear, err, nfo, ok, print_header, row, section, warn
@@ -23,8 +22,8 @@ def module_from_evtx():
     warn("For authorized log analysis only — your own systems.")
     print()
 
-    path = _prompt("Path to .evtx file")
-    if not path or not os.path.exists(path):
+    path = _prompt_path("Path to .evtx file")
+    if not path or not os.path.isfile(path):
         err("File not found.")
         return
 
@@ -41,8 +40,8 @@ def module_from_csv():
     warn("For authorized log analysis only — your own data.")
     print()
 
-    path = _prompt("Path to CSV file")
-    if not path or not os.path.exists(path):
+    path = _prompt_path("Path to CSV file")
+    if not path or not os.path.isfile(path):
         err("File not found.")
         return
 
@@ -60,7 +59,7 @@ def module_view_report():
     path = _SETTINGS.report_json
 
     # Let user specify a different report path
-    alt = _prompt(f"Report path", path)
+    alt = _prompt_path(f"Report path", path)
     if alt and alt != path:
         path = alt
 
@@ -71,6 +70,8 @@ def module_view_report():
     try:
         with open(path, "r", encoding="utf-8") as f:
             report = json.load(f)
+        if not isinstance(report, dict) or report.get("tool") != "ORadar":
+            raise ValueError("not a report of ORadar")
     except Exception as ex:
         err(f"Failed to load report: {ex}")
         return
@@ -112,7 +113,7 @@ def module_export_csv():
     print()
 
     json_path = _SETTINGS.report_json
-    alt       = _prompt("JSON report path", json_path)
+    alt       = _prompt_path("JSON report path", json_path)
     if alt:
         json_path = alt
 
@@ -123,11 +124,13 @@ def module_export_csv():
     try:
         with open(json_path, "r", encoding="utf-8") as f:
             report = json.load(f)
+        if not isinstance(report, dict) or report.get("tool") != "ORadar":
+            raise ValueError("not a report of ORadar")
     except Exception as ex:
         err(f"Cannot load report: {ex}")
         return
 
-    out_csv = _prompt("Output CSV path", _SETTINGS.report_csv)
+    out_csv = _prompt_path("Output CSV path", _SETTINGS.report_csv)
     if not out_csv:
         out_csv = _SETTINGS.report_csv
 
@@ -149,8 +152,11 @@ def module_export_csv():
                 "lon":     a.get("lon"),
             }
 
-    export_csv(out_csv, ip_counts, geo_map)
-    ok(f"CSV exported  →  {out_csv}")
+    if not ip_counts:
+        err("There are no addresses in this report.")
+        return
+    if export_csv(out_csv, ip_counts, geo_map):
+        ok(f"CSV exported  →  {out_csv}")
 
 
 def module_clear_cache():
@@ -159,7 +165,7 @@ def module_clear_cache():
     print()
 
     path = _SETTINGS.cache_json
-    alt  = _prompt("Cache file path", path)
+    alt  = _prompt_path("Cache file path", path)
     if alt:
         path = alt
 
@@ -182,7 +188,6 @@ def module_clear_cache():
 
     if mode == "1":
         # Remove expired
-        now = datetime.now(timezone.utc)
         to_del = []
         for ip, item in cache.get("items", {}).items():
             if cache_get(cache, ip, _SETTINGS.cache_ttl_days) is None:
@@ -225,6 +230,7 @@ def module_settings():
     row("Output directory",cfg.output_dir)
     row("HTML map",        cfg.output_html)
     row("JSON report",     cfg.report_json)
+    row("HTML report",     cfg.report_html)
     row("CSV export",      cfg.report_csv)
     row("Geo cache",       cfg.cache_json)
 
@@ -251,10 +257,10 @@ def module_settings():
     print(color("  Map tile options:", C.YELLOW))
     for k, (tile, desc) in _TILE_CHOICES.items():
         print(f"  {color('['+k+']', C.CYAN)}  {desc}")
-    tile_choice = _prompt("Tile style [1-5]", "1")
+    tile_choice = _prompt("Tile style [1-5]", next((k for k, v in _TILE_CHOICES.items() if v[0] == cfg.map_tiles), "1"))
     if tile_choice in _TILE_CHOICES:
         cfg.map_tiles = _TILE_CHOICES[tile_choice][0]
 
-    cfg.cache_json   = _prompt("Geo cache path",                  cfg.cache_json)
+    cfg.cache_json   = _prompt_path("Geo cache path",             cfg.cache_json)
     print()
     ok("Settings updated for this session.")

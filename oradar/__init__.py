@@ -4,7 +4,7 @@
 # HTML heatmap plus SIEM-ready JSON and CSV exports. Offline-capable with a
 # geolocation cache.
 
-__version__ = "1.0"
+__version__ = "2.0.0"
 __author__  = "khaled.s.haddad"
 __website__ = "owlsec.org"
 __license__ = "GPL-3.0"

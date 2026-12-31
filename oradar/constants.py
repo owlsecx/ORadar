@@ -4,7 +4,7 @@ import re
 from ipaddress import ip_network
 
 APP_NAME       = "ORadar"
-VERSION        = "v1.0"
+VERSION        = "2.0.0"
 SCHEMA_VERSION = 1
 IPAPI_BATCH    = 100
 

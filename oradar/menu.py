@@ -39,12 +39,7 @@ def main_menu():
         print()
         print(color("  " + "═" * 62, C.CYAN))
 
-        try:
-            choice = input(color("\n  [»] Select option: ", C.YELLOW)).strip().upper()
-        except EOFError:
-            print(color(f"\n  [✔]  Goodbye — owlsec.org  🦉  {APP_NAME} {VERSION}\n",
-                        C.GREEN, C.BOLD))
-            sys.exit(0)
+        choice = input(color("\n  [»] Select option: ", C.YELLOW)).strip().upper()
 
         if choice == "0":
             print(color(f"\n  [✔]  Goodbye — owlsec.org  🦉  {APP_NAME} {VERSION}\n",

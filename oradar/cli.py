@@ -1,18 +1,10 @@
 from __future__ import annotations
 
-import sys
-
-from .colours import C, color
 from .constants import APP_NAME, VERSION
 
 def shutil_rmtree(path):
     import shutil
     shutil.rmtree(path, ignore_errors=True)
-
-def _sigint_handler(sig, frame):
-    print(color(f"\n\n  [!]  Interrupted — owlsec.org  🦉  {APP_NAME} {VERSION}\n",
-                C.ORANGE))
-    sys.exit(0)
 
 def _parse_cli():
     import argparse

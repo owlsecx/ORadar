@@ -21,7 +21,7 @@ def load_cache(path: str) -> Dict:
 
 def cache_get(cache: Dict, ip: str, ttl_days: int) -> Optional[Dict]:
     item = cache.get("items", {}).get(ip)
-    if not item:
+    if not isinstance(item, dict):
         return None
     ts = item.get("ts", "")
     try:

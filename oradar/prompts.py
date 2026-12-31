@@ -1,11 +1,16 @@
 from __future__ import annotations
 
+import os
 from .colours import C, color
 
 def _prompt(label: str, default: str = "") -> str:
     hint = f" [{default}]" if default else ""
     val  = input(color(f"  [»] {label}{hint}: ", C.YELLOW)).strip()
     return val if val else default
+
+def _prompt_path(label: str, default: str = "") -> str:
+    """A path as typed, dragged into the window (quotes) or with ~."""
+    return os.path.expanduser(_prompt(label, default).strip("'\""))
 
 def _prompt_int(label: str, default: int) -> int:
     raw = _prompt(label, str(default))

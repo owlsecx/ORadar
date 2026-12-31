@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any, Optional
 
 from .colours import C, color
-from .paths import abs_path, base_dir
 from .settings import Settings
 from .ui import err, ok, print_header, warn
 
@@ -23,8 +22,8 @@ def choose_output_directory(cfg: Settings) -> bool:
     print()
 
     options = [
-        ("1", "Same directory as this script",
-         base_dir()),
+        ("1", "Reports directory",
+         str(Path.home() / "oradar_reports")),
         ("2", "Current working directory",
          os.getcwd()),
         ("3", "Home directory  (~)",
@@ -46,7 +45,7 @@ def choose_output_directory(cfg: Settings) -> bool:
     out_dir: Optional[str] = None
 
     if choice == "1":
-        out_dir = base_dir()
+        out_dir = str(Path.home() / "oradar_reports")
     elif choice == "2":
         out_dir = os.getcwd()
     elif choice == "3":
@@ -56,10 +55,10 @@ def choose_output_directory(cfg: Settings) -> bool:
         out_dir = str(desk)
     elif choice == "5":
         raw = input(color("  [»] Enter full path: ", C.YELLOW)).strip()
-        out_dir = os.path.expanduser(raw) if raw else None
+        out_dir = os.path.expanduser(raw.strip("'\"")) if raw else None
     else:
-        warn("Invalid selection — using script directory.")
-        out_dir = base_dir()
+        warn("Invalid selection — using the current directory.")
+        out_dir = os.getcwd()
 
     if not out_dir:
         err("No directory specified.")
@@ -84,8 +83,7 @@ def choose_output_directory(cfg: Settings) -> bool:
     cfg.output_html = os.path.join(out_dir, "oradar_map.html")
     cfg.report_json = os.path.join(out_dir, "oradar_report.json")
     cfg.report_csv  = os.path.join(out_dir, "oradar_report.csv")
-    # Keep cache next to script so it persists across sessions
-    cfg.cache_json  = abs_path("oradar_geocache.json")
+    cfg.report_html = os.path.join(out_dir, "oradar_report.html")
 
     print()
     ok(f"Output directory set to:")
@@ -104,6 +102,7 @@ def atomic_write_text(path: str, content: str) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(content)
+        os.chmod(tmp, 0o644)
         os.replace(tmp, path)
     except Exception:
         try: os.remove(tmp)
@@ -117,6 +116,7 @@ def atomic_write_json(path: str, obj: Any) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(obj, f, indent=2, ensure_ascii=False)
+        os.chmod(tmp, 0o644)
         os.replace(tmp, path)
     except Exception:
         try: os.remove(tmp)

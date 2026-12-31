@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 
 from .constants import APP_NAME
-from .paths import abs_path, base_dir
+from .paths import abs_path, base_dir, cache_path
 
 class Settings:
     def __init__(self):
@@ -16,13 +16,15 @@ class Settings:
         self.use_https:      bool  = False
         self.max_records:    int   = 0
         self.top_n:          int   = 25
-        self.map_tiles:      str   = "CartoDB dark_matter"
+        self.map_tiles:      str   = "dark"
         # Output paths — chosen by user at runtime
         self.output_dir:     str   = base_dir()
         self.output_html:    str   = abs_path("oradar_map.html")
         self.report_json:    str   = abs_path("oradar_report.json")
         self.report_csv:     str   = abs_path("oradar_report.csv")
-        self.cache_json:     str   = abs_path("oradar_geocache.json")
+        self.report_html:    str   = abs_path("oradar_report.html")
+        self.cache_json:     str   = cache_path()
+        self.offline:        bool  = False      # --no-geo
 
 _SETTINGS = Settings()
 

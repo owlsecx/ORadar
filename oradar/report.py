@@ -7,13 +7,14 @@ from collections import Counter
 from typing import Dict, List, Optional
 
 from .constants import APP_NAME, SCHEMA_VERSION, VERSION
-from .output import atomic_write_json
+from .output import atomic_write_json, atomic_write_text
+from .page import attack_page
 from .settings import Settings
 from .ui import err, now_iso
 
 def generate_report(path: str, source: str, ip_counts: Counter,
                     geo_map: Dict, cfg: Settings,
-                    events: Optional[List[Dict]] = None) -> None:
+                    events: Optional[List[Dict]] = None) -> bool:
     country_counts: Counter = Counter()
     city_counts:    Counter = Counter()
 
@@ -27,7 +28,7 @@ def generate_report(path: str, source: str, ip_counts: Counter,
                 city_counts[f"{city}, {country}"] += int(cnt)
 
     attackers_detail = []
-    for ip, cnt in ip_counts.most_common(100):
+    for ip, cnt in ip_counts.most_common():
         geo = geo_map.get(ip, {})
         attackers_detail.append({
             "ip":       ip,
@@ -71,18 +72,28 @@ def generate_report(path: str, source: str, ip_counts: Counter,
     }
 
     if events:
-        report["event_timeline"] = events[:500]  # cap for readability
+        report["event_timeline"] = sorted(events, key=lambda e: e["ts"])
 
     try:
         atomic_write_json(path, report)
-    except Exception as ex:
+    except OSError as ex:
         err(f"Failed to write JSON report: {ex}")
+        return False
+    return True
+
+def generate_page(path: str, source: str, ip_counts: Counter, geo_map: Dict, events: Optional[List[Dict]] = None) -> bool:
+    try:
+        atomic_write_text(path, attack_page(source, ip_counts, geo_map, events or []))
+    except OSError as ex:
+        err(f"Failed to write HTML report: {ex}")
+        return False
+    return True
 
 # ════════════════════════════════════════════════════════════════════════════
 #  CSV EXPORT
 # ════════════════════════════════════════════════════════════════════════════
 
-def export_csv(path: str, ip_counts: Counter, geo_map: Dict) -> None:
+def export_csv(path: str, ip_counts: Counter, geo_map: Dict) -> bool:
     fields = ["ip", "count", "country", "city", "region",
               "isp", "org", "as", "lat", "lon"]
     try:
@@ -106,6 +117,9 @@ def export_csv(path: str, ip_counts: Counter, geo_map: Dict) -> None:
                     "lat":     geo.get("lat", ""),
                     "lon":     geo.get("lon", ""),
                 })
+        os.chmod(tmp, 0o644)
         os.replace(tmp, path)
-    except Exception as ex:
+    except OSError as ex:
         err(f"Failed to write CSV: {ex}")
+        return False
+    return True

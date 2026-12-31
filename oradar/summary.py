@@ -60,8 +60,10 @@ def print_summary(ip_counts: Counter, geo_map: Dict, cfg: Settings):
               color(isp[:28], C.DIM))
 
     section("Output Files")
-    row("HTML Map",     cfg.output_html)
+    if geo_map:
+        row("HTML Map",     cfg.output_html)
     row("JSON Report",  cfg.report_json)
+    row("HTML Report",  cfg.report_html)
     row("CSV Export",   cfg.report_csv)
     row("Geo Cache",    cfg.cache_json)
     print()

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 from collections import Counter
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from .cache import cache_get, cache_set
 from .colours import C
@@ -25,7 +25,9 @@ def _post_with_retries(session, url: str, body: List, cfg: Settings):
             if r.status_code == 200:
                 return r
             if r.status_code == 429:
-                retry_after = int(r.headers.get("Retry-After", 60))
+                wait = r.headers.get("Retry-After") or r.headers.get("X-Ttl") or "60"
+                retry_after = min(int(wait), 120) if wait.isdigit() else 60
+                last_err = "rate limited"
                 warn(f"Rate limited — waiting {retry_after}s ...")
                 time.sleep(retry_after)
                 continue
@@ -37,12 +39,13 @@ def _post_with_retries(session, url: str, body: List, cfg: Settings):
         except Exception as e:
             last_err = str(e)
 
-        wait = min(cfg.backoff_base * (2 ** attempt), 60)
-        time.sleep(wait)
+        if attempt < cfg.retries:
+            time.sleep(min(cfg.backoff_base * (2 ** attempt), 60))
 
     raise RuntimeError(last_err or "Request failed after retries")
 
-def _batch_lookup(session, ips: List[str], cfg: Settings) -> List[Dict]:
+def _batch_lookup(session, ips: List[str], cfg: Settings) -> Optional[List[Dict]]:
+    """The answers, or None when the service cannot be reached."""
     scheme = "https" if cfg.use_https else "http"
     fields = "status,message,country,regionName,city,lat,lon,isp,org,as,query"
     url    = f"{scheme}://ip-api.com/batch?fields={fields}"
@@ -61,13 +64,13 @@ def _batch_lookup(session, ips: List[str], cfg: Settings) -> List[Dict]:
                 return data if isinstance(data, list) else []
             except Exception:
                 pass
-        return []
+        return None
 
 def geolocate_ips(ip_counts: Counter, cache: Dict,
                   cfg: Settings) -> Dict[str, Dict]:
-    if globals().get("_OFFLINE"):
-        warn("Offline mode (--no-geo): skipping all network geolocation lookups.")
-        return {}
+    if cfg.offline:
+        warn("Offline mode (--no-geo): only places from the cache are used.")
+        return {ip: g for ip in ip_counts if (g := cache_get(cache, ip, cfg.cache_ttl_days))}
     if not HAVE_REQUESTS:
         err("requests not installed — skipping geolocation.")
         nfo("Install:  pip install requests")
@@ -95,10 +98,13 @@ def geolocate_ips(ip_counts: Counter, cache: Dict,
     session  = _make_session()
     batches  = list(chunk_list(to_lookup, IPAPI_BATCH))
     total_b  = len(batches)
-    failed   = 0
 
     for b_idx, batch in enumerate(batches, 1):
         data = _batch_lookup(session, batch, cfg)
+        if data is None:
+            print()
+            warn("ip-api.com cannot be reached — the remaining addresses have no place.")
+            break
 
         for item in data:
             try:
@@ -106,7 +112,6 @@ def geolocate_ips(ip_counts: Counter, cache: Dict,
                     continue
                 ip = (item.get("query") or "").strip()
                 if not ip or item.get("status") != "success":
-                    failed += 1
                     continue
                 geo = {
                     "ip":      ip,
@@ -120,12 +125,10 @@ def geolocate_ips(ip_counts: Counter, cache: Dict,
                     "as":      item.get("as", ""),
                 }
                 if geo["lat"] is None or geo["lon"] is None:
-                    failed += 1
                     continue
                 results[ip] = geo
                 cache_set(cache, ip, geo)
             except Exception:
-                failed += 1
                 continue
 
         print(f"\r{progress(b_idx, total_b)}  ", end="", flush=True)
@@ -135,5 +138,5 @@ def geolocate_ips(ip_counts: Counter, cache: Dict,
 
     print()
     ok(f"Geolocated  {len(results)}/{len(ips)} IPs  "
-       f"({failed} failures)")
+       f"({len(ips) - len(results)} without a place)")
     return results

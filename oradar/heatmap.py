@@ -1,24 +1,27 @@
 from __future__ import annotations
 
 from collections import Counter
+from html import escape
 from typing import Dict, List
 
 from .constants import APP_NAME, VERSION
 from .deps import Fullscreen, HAVE_FOLIUM, HeatMap, MarkerCluster, MiniMap, folium
 from .output import atomic_write_text
 from .settings import Settings
-from .ui import err, nfo, now_str, warn
+from .ui import err, nfo, now_iso, warn
 
+# styles that need no key (CartoDB asks for one, Stamen was shut down)
 _TILE_CHOICES = {
-    "1": ("CartoDB dark_matter",  "Dark (default — best for heatmaps)"),
-    "2": ("CartoDB positron",     "Light / Minimal"),
-    "3": ("OpenStreetMap",        "OpenStreetMap Standard"),
-    "4": ("Stamen Terrain",       "Terrain / Topographic"),
-    "5": ("Stamen Toner",         "High-contrast B&W"),
+    "1": ("dark",                    "Dark (default — best for heatmaps)"),
+    "2": ("Esri.WorldGrayCanvas",    "Light / Minimal"),
+    "3": ("OpenStreetMap",           "OpenStreetMap Standard"),
+    "4": ("OpenTopoMap",             "Terrain / Topographic"),
+    "5": ("Esri.WorldImagery",       "Satellite"),
 }
 
 def _build_popup(info: Dict, ips: List[str], cnt: int) -> str:
-    ip_list = ", ".join(ips[:6])
+    ip_list = escape(", ".join(ips[:6]))
+    info = {k: escape(str(v)) for k, v in info.items()}
     return (
         f"<div style='font-family:Consolas,monospace;font-size:12px;'>"
         f"<b style='color:#e74c3c;'>{info.get('city','')}, "
@@ -76,8 +79,11 @@ def generate_heatmap(ip_counts: Counter, geo_map: Dict,
     m = folium.Map(
         location=[avg_lat, avg_lon],
         zoom_start=3,
-        tiles=cfg.map_tiles,
+        tiles="OpenStreetMap" if cfg.map_tiles == "dark" else cfg.map_tiles,
     )
+    if cfg.map_tiles == "dark":
+        m.get_root().header.add_child(folium.Element(
+            "<style>.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}</style>"))
 
     # ── Controls ────────────────────────────────────────────────
     Fullscreen(position="topright").add_to(m)
@@ -116,16 +122,16 @@ def generate_heatmap(ip_counts: Counter, geo_map: Dict,
             fill_opacity=0.70,
             weight=1.5,
             popup=folium.Popup(popup_html, max_width=380),
-            tooltip=f"{info.get('city','')}, {info.get('country','')} — {cnt:,} attempts",
+            tooltip=escape(f"{info.get('city','')}, {info.get('country','')} — {cnt:,} attempts"),
         ).add_to(cluster)
 
     # ── Top attackers overlay table ─────────────────────────────
     top_rows = "".join(
         f"<tr>"
-        f"<td style='padding:2px 8px;color:#00e5ff;font-family:Consolas,monospace;'>{ip}</td>"
+        f"<td style='padding:2px 8px;color:#00e5ff;font-family:Consolas,monospace;'>{escape(ip)}</td>"
         f"<td style='padding:2px 8px;text-align:right;color:#ef5350;'>{cnt:,}</td>"
         f"<td style='padding:2px 8px;color:#78909c;font-size:10px;'>"
-        f"{geo_map.get(ip, {}).get('country', '—')}</td>"
+        f"{escape(str(geo_map.get(ip, {}).get('country', '—')))}</td>"
         f"</tr>"
         for ip, cnt in ip_counts.most_common(cfg.top_n)
     )
@@ -169,7 +175,7 @@ def generate_heatmap(ip_counts: Counter, geo_map: Dict,
         <tbody>{top_rows}</tbody>
       </table>
       <div style="margin-top:10px;font-size:10px;color:#37474f;">
-        Generated: {now_str()} UTC
+        Generated: {now_iso()[:19].replace("T", " ")} UTC
       </div>
     </div>
     """
@@ -180,7 +186,7 @@ def generate_heatmap(ip_counts: Counter, geo_map: Dict,
 
     try:
         atomic_write_text(output_html, m.get_root().render())
-    except Exception as ex:
+    except OSError as ex:
         err(f"Failed to write HTML map: {ex}")
         return False
 
